@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Отдых 8–10 января</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:#f1f5f9;color:#0f172a;padding:12px;line-height:1.35}
+.wrap{max-width:1140px;margin:0 auto}
+header{background:#fff;padding:14px;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.04);margin-bottom:14px}
+.top,.bar,.flt,.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top,.bar{justify-content:space-between}
+.top{margin-bottom:10px}
+h1{font-size:1.2rem}
+.st{font-size:.78rem;color:#64748b;font-weight:600}
+.box{display:flex;align-items:center;gap:5px;background:#f8fafc;padding:4px 9px;border-radius:8px;border:1px solid #e2e8f0;font-size:.84rem;font-weight:600}
+input,select{padding:3px 5px;border:1px solid #cbd5e1;border-radius:6px;font-weight:700}
+input{width:46px;text-align:center}
+.tabs{background:#f1f5f9;padding:3px;border-radius:9px}
+.tab{padding:5px 11px;border-radius:7px;border:0;background:0;font-weight:600;font-size:.84rem;color:#64748b;cursor:pointer}
+.tab.active{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.cp{padding:7px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:600;font-size:.84rem;cursor:pointer}
+.cp.ok{background:#ecfdf5;border-color:#10b981;color:#065f46}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(305px,1fr));gap:12px}
+.card{background:#fff;border-radius:14px;border:1px solid #e2e8f0;padding:15px;display:flex;flex-direction:column;justify-content:space-between}
+.card.lk{border-color:#fda4af}
+.ctop{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.cat{font-size:.68rem;text-transform:uppercase;font-weight:700;padding:2px 7px;border-radius:5px;background:#e0e7ff;color:#3730a3}
+.cat.h{background:#fae8ff;color:#86198f}
+.cap{font-size:.76rem;font-weight:700;padding:2px 8px;border-radius:14px;background:#dcfce7;color:#166534}
+h2{font-size:1.05rem;margin-bottom:7px}
+.rm{font-size:.86rem;background:#f8fafc;padding:7px 9px;border-radius:8px;margin-bottom:8px;border-left:3px solid #2563eb}
+.rm.h{border-left-color:#a21caf}
+.nt{font-size:.8rem;color:#92400e;background:#fffbeb;border:1px solid #fde68a;padding:6px 9px;border-radius:7px;margin-bottom:8px}
+.pr{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px;margin-bottom:9px;font-size:.84rem}
+.row,.tot,.per{display:flex;justify-content:space-between}
+.row{margin-bottom:3px;color:#64748b}
+.row b{color:#0f172a}
+.tot{font-size:.93rem;font-weight:700;border-top:1px dashed #cbd5e1;padding-top:5px;margin-top:4px}
+.per{margin-top:6px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:5px 8px;border-radius:6px;font-weight:700;font-size:.88rem}
+.act{display:flex;gap:6px;align-items:center}
+.btn{flex:1;text-align:center;background:#2563eb;color:#fff;text-decoration:none;padding:8px;border-radius:8px;font-weight:600;font-size:.86rem}
+.lbtn{padding:7px 12px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;cursor:pointer;font-weight:700;font-size:.88rem;color:#475569}
+.lbtn.my{background:#fff1f2;border-color:#f43f5e;color:#e11d48}
+.idt{text-align:center;font-size:.73rem;color:#64748b;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div><h1>🏡 Отдых 8–10 января (2 суток)</h1><div class="st" id="st">⏳ Загрузка данных из таблицы...</div></div>
+      <div class="flt">
+        <div class="box">Взр: <input type="number" id="ad" value="11" min="1" max="40" onchange="render()"></div>
+        <div class="box">Дети: <input type="number" id="ch" value="3" min="0" max="20"></div>
+        <div class="box"><select id="srt" onchange="render()"><option value="0">По порядку</option><option value="1">Дешевле</option><option value="2">Дороже</option><option value="3">По голосам ❤️</option></select></div>
+      </div>
+    </div>
+    <div class="bar">
+      <div class="tabs">
+        <button class="tab active" id="tAll" onclick="setCat('all',this)">Все</button>
+        <button class="tab" id="tBase" onclick="setCat('Турбаза',this)">🌲 Турбазы</button>
+        <button class="tab" id="tDom" onclick="setCat('Дом',this)">🏠 Дома</button>
+        <button class="tab" id="tFav" onclick="setCat('fav',this)">❤️ С голосами (0)</button>
+      </div>
+      <button class="cp" id="cbtn" onclick="copyFavs()">📋 Скопировать итоги</button>
+    </div>
+  </header>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbykSrsoGQQRiUu02mXXfVLpIdjBKDU_hHu6q2ytxHtTEgaWyoA-y92RrvxoUmveqES_/exec";
+let D=[], cat='all', my=JSON.parse(localStorage.getItem('mv2')||'{}'), busy=false;
+const fmt=n=>n?n.toLocaleString('ru-RU')+' ₽':'Уточнить';
+const setSt=t=>document.getElementById('st').textContent=t;
+
+function parsePrice(s){
+  if(!s)return 0;
+  const clean=String(s).replace(/\s+/g,'').replace(',','.');
+  const m=clean.match(/[\d.]+/);
+  if(!m)return 0;
+  let v=parseFloat(m[0]);
+  if(/тыс/i.test(clean)||v<1000)v*=1000;
+  return Math.round(v);
+}
+function parseCap(s){
+  const m=String(s||'').match(/(\d+)\s*(?:[-–]\s*(\d+))?\s*(?:мест|гост|чел)/i);
+  return m?(m[2]||m[1]):'';
+}
+function fixUrl(u){
+  if(!u)return '';
+  return /^https?:\/\//i.test(u)?u:'https://'+u;
+}
+function getAdId(u){
+  const m=String(u||'').match(/_(\d{8,12})(?:[?#]|$)/);
+  return m?m[1]:'';
+}
+
+async function sync(params=''){
+  if(API.includes('ВСТАВЬТЕ')){setSt('⚠️ Вставьте ссылку Apps Script в код');return}
+  try{
+    const r=await fetch(API+params);
+    D=await r.json();
+    setSt('🟢 Данные и голоса синхронизированы');
+    render();
+  }catch(e){setSt('🔴 Ошибка связи с таблицей')}
+}
+async function vote(item){
+  if(busy||API.includes('ВСТАВЬТЕ'))return;
+  busy=true;setSt('⏳ Сохранение...');
+  const d=(item.likes>0&&my[item.id])?-1:1;
+  await sync(`?sheet=${item.sheet}&row=${item.row}&d=${d}`);
+  if(d>0)my[item.id]=1;else delete my[item.id];
+  localStorage.setItem('mv2',JSON.stringify(my));
+  busy=false;
+}
+function setCat(c,b){cat=c;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));b.classList.add('active');render()}
+function copyFavs(){
+  const ad=Math.max(1,+document.getElementById('ad').value||11);
+  const f=D.filter(x=>x.likes>0).sort((a,b)=>b.likes-a.likes);
+  if(!f.length)return alert('Пока нет голосов.');
+  const txt=['🏡 Итоги голосования (8–10 января):','',...f.map((x,n)=>{
+    const tot=parsePrice(x.totalRaw);
+    return `${n+1}. ${x.name} (${x.cat}) — ❤️ ${x.likes}\nИтого: ${fmt(tot)} | Со взрослого (${ad}): ${fmt(Math.round(tot/ad))}\n${fixUrl(x.link)}\n`;
+  })].join('\n').trim();
+  const b=document.getElementById('cbtn'),ok=()=>{b.textContent='✓ Скопировано!';b.classList.add('ok');setTimeout(()=>{b.textContent='📋 Скопировать итоги';b.classList.remove('ok')},2000)};
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok).catch(()=>fb(txt,ok));else fb(txt,ok);
+}
+function fb(t,cb){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();cb()}
+function render(){
+  const ad=Math.max(1,+document.getElementById('ad').value||11),srt=document.getElementById('srt').value;
+  document.getElementById('tAll').textContent=`Все (${D.length})`;
+  document.getElementById('tBase').textContent=`🌲 Турбазы (${D.filter(x=>x.cat==='Турбаза').length})`;
+  document.getElementById('tDom').textContent=`🏠 Дома (${D.filter(x=>x.cat==='Дом').length})`;
+  document.getElementById('tFav').textContent=`❤️ С голосами (${D.filter(x=>x.likes>0).length})`;
+
+  let L=D.map(x=>({...x,tot:parsePrice(x.totalRaw)})).filter(x=>cat==='fav'?x.likes>0:(cat==='all'||x.cat===cat));
+  if(srt==='1')L.sort((a,b)=>(a.tot||9e9)-(b.tot||9e9));
+  if(srt==='2')L.sort((a,b)=>b.tot-a.tot);
+  if(srt==='3')L.sort((a,b)=>b.likes-a.likes);
+
+  document.getElementById('grid').innerHTML=L.length?L.map(x=>{
+    const h=x.cat==='Дом',pp=x.tot?Math.round(x.tot/ad):0,cap=parseCap(x.rooms),href=fixUrl(x.link),adId=getAdId(href);
+    const activeMy=x.likes>0&&my[x.id];
+    return`<div class="card ${x.likes?'lk':''}"><div>
+      <div class="ctop"><span class="cat ${h?'h':''}">${x.cat}</span>${cap?`<span class="cap">До ${cap} мест</span>`:''}</div>
+      <h2>${x.name}</h2><div class="rm ${h?'h':''}">${x.rooms}</div>${x.note?`<div class="nt">💡 ${x.note}</div>`:''}
+    </div><div>
+      <div class="pr">
+        <div class="row"><span>Сутки:</span><b>${x.day||'Уточнить'}</b></div>
+        <div class="tot"><span>Итого (8–10 янв):</span><span>${fmt(x.tot)}</span></div>
+        ${pp?`<div class="per"><span>Со взрослого (${ad}, без детей):</span><span>${fmt(pp)}</span></div>`:''}
+      </div>
+      <div class="act">
+        ${href?`<a class="btn" href="${href}" target="_blank" rel="noopener">Открыть ↗</a>`:''}
+        <button class="lbtn ${activeMy?'my':''}" onclick='vote(${JSON.stringify({id:x.id,sheet:x.sheet,row:x.row,likes:x.likes})})'>${activeMy?'❤️':'🤍'} ${x.likes}</button>
+      </div>
+      ${adId?`<div class="idt">Номер объявления: ${adId}</div>`:''}
+    </div></div>`;
+  }).join(''):'<p style="color:#64748b">Нет вариантов для отображения.</p>';
+}
+sync();
+</script>
+</body>
+</html>
